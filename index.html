@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="km" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KH CODING - វេទិកាសិក្សាអនឡាញឈានមុខ</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts for Khmer (Kantumruy Pro) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,300..700;1,300..700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        khmer: ['Kantumruy Pro', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Kantumruy Pro', sans-serif;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .modal-backdrop {
+            background-color: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header / Navbar -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+                    <div class="bg-gradient-to-tr from-brand-600 to-indigo-600 text-white p-2 rounded-xl shadow-md">
+                        <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                    </div>
+                    <span class="text-xl font-bold bg-gradient-to-r from-brand-700 to-indigo-600 bg-clip-text text-transparent">KH CODING</span>
+                </div>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-600">
+                    <a href="#courses" class="hover:text-brand-600 transition">វគ្គសិក្សា</a>
+                    <a href="#features" class="hover:text-brand-600 transition">អត្ថប្រយោជន៍</a>
+                    <a href="#quiz" class="hover:text-brand-600 transition">តេស្តសមត្ថភាព</a>
+                    <a href="#instructors" class="hover:text-brand-600 transition">គ្រូបង្រៀន</a>
+                    <a href="#pricing" class="hover:text-brand-600 transition">តម្លៃកញ្ចប់</a>
+                </nav>
+
+                <!-- Actions / Auth Buttons -->
+                <div class="hidden md:flex items-center space-x-4">
+                    <button onclick="toggleBookmarkModal()" class="relative p-2 text-slate-600 hover:text-brand-600 hover:bg-slate-100 rounded-full transition" title="វគ្គសិក្សាបានរក្សាទុក">
+                        <i data-lucide="bookmark" class="w-5 h-5"></i>
+                        <span id="saved-count-badge" class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">0</span>
+                    </button>
+                    
+                    <!-- Dynamic Auth Container -->
+                    <div id="auth-buttons-container" class="flex items-center space-x-3">
+                        <button onclick="openModal('loginModal')" class="text-sm font-medium text-slate-700 hover:text-brand-600 px-3 py-2 transition">ចូលប្រើ</button>
+                        <button onclick="openModal('registerModal')" class="text-sm font-medium bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 rounded-xl shadow-sm transition hover:shadow-md">ចុះឈ្មោះ</button>
+                    </div>
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center space-x-3">
+                    <button onclick="toggleBookmarkModal()" class="relative p-2 text-slate-600 hover:text-brand-600">
+                        <i data-lucide="bookmark" class="w-5 h-5"></i>
+                        <span id="saved-count-badge-mobile" class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">0</span>
+                    </button>
+                    <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-6 space-y-3">
+            <a href="#courses" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-700 font-medium hover:bg-slate-50">វគ្គសិក្សា</a>
+            <a href="#features" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-700 font-medium hover:bg-slate-50">អត្ថប្រយោជន៍</a>
+            <a href="#quiz" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-700 font-medium hover:bg-slate-50">តេស្តសមត្ថភាព</a>
+            <a href="#instructors" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-700 font-medium hover:bg-slate-50">គ្រូបង្រៀន</a>
+            <a href="#pricing" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-700 font-medium hover:bg-slate-50">តម្លៃកញ្ចប់</a>
+            <div class="pt-4 border-t border-slate-100 flex flex-col gap-2">
+                <button onclick="toggleMobileMenu(); openModal('loginModal')" class="w-full text-center py-2.5 border border-slate-200 rounded-xl font-medium text-slate-700">ចូលប្រើ</button>
+                <button onclick="toggleMobileMenu(); openModal('registerModal')" class="w-full text-center py-2.5 bg-brand-600 text-white rounded-xl font-medium shadow">ចុះឈ្មោះ</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Body -->
+    <main class="flex-grow">
+        
+        <!-- Hero Section -->
+        <section class="relative bg-gradient-to-b from-brand-50/70 via-slate-50 to-slate-50 py-16 md:py-24 overflow-hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    
+                    <!-- Left Hero Text -->
+                    <div class="space-y-6 text-center lg:text-left">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-100 text-brand-700 text-xs font-semibold">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i>
+                            <span>រៀបចំសម្រាប់អនាគតឌីជីថលរបស់អ្នក</span>
+                        </div>
+                        
+                        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 leading-tight">
+                            ពង្រឹងចំណេះដឹងរបស់អ្នក <br class="hidden sm:inline"/>
+                            ជាមួយ <span class="text-brand-600">វគ្គសិក្សាអនឡាញគុណភាព</span>
+                        </h1>
+                        
+                        <p class="text-base sm:text-lg text-slate-600 max-w-xl mx-auto lg:mx-0">
+                            សិក្សានៅគ្រប់ទីកន្លែង និងគ្រប់ពេលវេលា ជាមួយគ្រូបង្គោលដែលមានបទពិសោធន៍ខ្ពស់។ ទទួលបានវិញ្ញាបនបត្របញ្ជាក់ការសិក្សាផ្លូវការ!
+                        </p>
+
+                        <!-- Search Box inside Hero -->
+                        <div class="pt-2 max-w-lg mx-auto lg:mx-0">
+                            <form onsubmit="searchCoursesFromHero(event)" class="flex items-center bg-white p-2 rounded-2xl shadow-lg border border-slate-200">
+                                <i data-lucide="search" class="w-5 h-5 text-slate-400 ml-3"></i>
+                                <input id="hero-search-input" type="text" placeholder="តើអ្នកចង់រៀនអ្វីនៅថ្ងៃនេះ? (ឧ. Web, UI/UX...)" 
+                                    class="w-full px-3 py-2 text-sm focus:outline-none text-slate-700 bg-transparent">
+                                <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 rounded-xl font-medium text-sm transition shrink-0">
+                                    ស្វែងរក
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Highlights Stats -->
+                        <div class="pt-6 grid grid-cols-3 gap-4 border-t border-slate-200/60 max-w-md mx-auto lg:mx-0">
+                            <div>
+                                <h4 class="text-2xl font-bold text-slate-900">120+</h4>
+                                <p class="text-xs text-slate-500">វគ្គសិក្សាសរុប</p>
+                            </div>
+                            <div>
+                                <h4 class="text-2xl font-bold text-slate-900">15K+</h4>
+                                <p class="text-xs text-slate-500">សិស្សកំពុងសិក្សា</p>
+                            </div>
+                            <div>
+                                <h4 class="text-2xl font-bold text-slate-900">4.9/5</h4>
+                                <p class="text-xs text-slate-500">ការវាយតម្លៃ</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Hero Visual Card -->
+                    <div class="relative flex justify-center">
+                        <div class="relative w-full max-w-md">
+                            <div class="bg-white rounded-3xl p-6 shadow-2xl border border-slate-100 relative z-10 space-y-4">
+                                <div class="relative rounded-2xl overflow-hidden bg-slate-900 aspect-video flex items-center justify-center group shadow-md">
+                                    <img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=800&q=80" alt="Web Development" class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-105 transition duration-500" />
+                                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+                                    
+                                    <!-- Visual Preview Header -->
+                                    <div class="text-center p-4 z-10">
+                                        <span class="inline-block bg-brand-600/90 backdrop-blur-sm text-white text-[10px] px-2.5 py-1 rounded-full mb-2 font-medium">វគ្គសិក្សាកំពុងពេញនិយម</span>
+                                        <h3 class="text-white font-bold text-lg">Full-Stack Web Development</h3>
+                                        <p class="text-slate-300 text-xs mt-1">រៀនបង្កើតគេហទំព័រចាប់ពីកម្រិតដំបូង</p>
+                                    </div>
+                                    <button onclick="previewCourse('c1')" class="absolute inset-0 m-auto w-12 h-12 rounded-full bg-white/90 text-brand-600 flex items-center justify-center shadow-lg group-hover:scale-110 transition z-20">
+                                        <i data-lucide="play" class="w-6 h-6 ml-0.5 fill-current"></i>
+                                    </button>
+                                </div>
+                                <div class="flex justify-between items-center text-xs text-slate-500 pt-1">
+                                    <span class="flex items-center gap-1"><i data-lucide="clock" class="w-4 h-4"></i> 32 ម៉ោង</span>
+                                    <span class="flex items-center gap-1"><i data-lucide="book-open" class="w-4 h-4"></i> 48 មេរៀន</span>
+                                    <span class="flex items-center gap-1 text-amber-500 font-semibold"><i data-lucide="star" class="w-4 h-4 fill-amber-400"></i> 4.9</span>
+                                </div>
+                            </div>
+
+                            <!-- Decorative backdrop blur circles -->
+                            <div class="absolute -top-6 -left-6 w-32 h-32 bg-brand-400/20 rounded-full blur-2xl"></div>
+                            <div class="absolute -bottom-6 -right-6 w-40 h-40 bg-indigo-500/20 rounded-full blur-2xl"></div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Categories & Filter Section -->
+        <section id="courses" class="py-12 bg-white border-y border-slate-200/80">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">រុករកវគ្គសិក្សាតាមជំនាញ</h2>
+                        <p class="text-sm text-slate-500 mt-1">ជ្រើសរើសជំនាញដែលអ្នកចាប់អារម្មណ៍ដើម្បីចាប់ផ្តើម</p>
+                    </div>
+                    
+                    <div class="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
+                        <!-- Sorting Dropdown -->
+                        <div class="relative w-full sm:w-48">
+                            <select id="sort-select" onchange="handleSortChange(this.value)" class="w-full pl-3 pr-8 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-brand-500 bg-slate-50 text-slate-700 font-medium">
+                                <option value="default">តម្រៀបតាម: ពេញនិយម</option>
+                                <option value="rating">ពិន្ទុខ្ពស់បំផុត (Rating)</option>
+                                <option value="price-asc">តម្លៃ: ទាបទៅខ្ពស់</option>
+                                <option value="price-desc">តម្លៃ: ខ្ពស់ទៅទាប</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Live Search inside Courses -->
+                        <div class="relative w-full sm:w-64">
+                            <input type="text" id="course-search-filter" oninput="handleCourseSearch(this.value)" placeholder="ស្វែងរកឈ្មោះវគ្គ..." class="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-brand-500 bg-slate-50">
+                            <i data-lucide="search" class="w-4 h-4 absolute left-3 top-3 text-slate-400"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Category Pills -->
+                <div class="flex items-center gap-2 overflow-x-auto pb-4 custom-scrollbar" id="category-pills">
+                    <button onclick="filterCategory('all')" id="cat-all" class="cat-btn border px-5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition bg-brand-600 text-white border-brand-600">
+                        ទាំងអស់
+                    </button>
+                    <button onclick="filterCategory('it')" id="cat-it" class="cat-btn border px-5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100">
+                        💻 ព័ត៌មានវិទ្យា & IT
+                    </button>
+                    <button onclick="filterCategory('design')" id="cat-design" class="cat-btn border px-5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100">
+                        🎨 ការរចនា (Design)
+                    </button>
+                    <button onclick="filterCategory('business')" id="cat-business" class="cat-btn border px-5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100">
+                        📈 ធុរកិច្ច & ទីផ្សារ
+                    </button>
+                    <button onclick="filterCategory('language')" id="cat-language" class="cat-btn border px-5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100">
+                        🌐 ភាសាបរទេស
+                    </button>
+                </div>
+
+                <!-- Course Cards Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-8" id="course-grid">
+                    <!-- Cards rendered via JavaScript -->
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Why Choose Us / Features -->
+        <section id="features" class="py-16 bg-slate-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-12">
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">ហេតុអ្វីត្រូវជ្រើសរើស KH CODING?</h2>
+                    <p class="text-slate-600 text-sm mt-2">យើងផ្តល់ជូននូវបទពិសោធន៍សិក្សាដែលប្រកបដោយគុណភាព សមត្ថភាពពិតប្រាកដ និងភាពបត់បែន</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Feature 1 -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/70 hover:shadow-md transition">
+                        <div class="w-12 h-12 bg-brand-100 rounded-xl flex items-center justify-center text-brand-600 mb-4">
+                            <i data-lucide="video" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">វីដេអូមេរៀនច្បាស់ HD</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            រៀនតាមរយៈវីដេអូដែលមានកម្រិតច្បាស់ អាចមើលសារឡើងវិញបានជានិច្ច មិនកំណត់ពេលវេលា។
+                        </p>
+                    </div>
+
+                    <!-- Feature 2 -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/70 hover:shadow-md transition">
+                        <div class="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center text-emerald-600 mb-4">
+                            <i data-lucide="award" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">វិញ្ញាបនបត្រទទួលស្គាល់</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            ទទួលបានវិញ្ញាបនបត្របញ្ចប់ការសិក្សាភ្លាមៗបន្ទាប់ពីបញ្ចប់វគ្គសិក្សាដើម្បីដាក់ក្នុងប្រវត្តិរូប (CV)។
+                        </p>
+                    </div>
+
+                    <!-- Feature 3 -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/70 hover:shadow-md transition">
+                        <div class="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center text-amber-600 mb-4">
+                            <i data-lucide="users" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">ការគាំទ្រពីគ្រូបង្គោល</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            មានក្រុមការងារ និងសហគមន៍សម្រាប់សាកសួរ និងដោះស្រាយចម្ងល់ក្នុងអំឡុងពេលសិក្សា។
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Quiz Demo Section -->
+        <section id="quiz" class="py-16 bg-white border-t border-slate-200">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="bg-gradient-to-br from-slate-900 to-indigo-950 rounded-3xl p-6 sm:p-10 text-white shadow-xl relative overflow-hidden">
+                    <div class="relative z-10">
+                        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brand-400 mb-2">
+                            <i data-lucide="help-circle" class="w-4 h-4"></i>
+                            <span>សាកល្បងសមត្ថភាព (Interactive Quiz)</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-bold mb-2">តេស្តចំណេះដឹងទូទៅផ្នែក IT & Web</h2>
+                        <p class="text-slate-300 text-sm mb-6">សាកល្បងឆ្លើយសំណួរខ្លីៗខាងក្រោមដើម្បីវាស់ស្ទង់កម្រិតយល់ដឹងរបស់អ្នក!</p>
+
+                        <!-- Quiz Container -->
+                        <div id="quiz-container" class="bg-white/10 backdrop-blur-md p-6 rounded-2xl border border-white/10 space-y-4">
+                            <div class="flex flex-col gap-2 border-b border-white/10 pb-3">
+                                <div class="flex justify-between items-center">
+                                    <span id="quiz-progress" class="text-xs font-medium text-slate-300">សំណួរទី ១ នៃ ៤</span>
+                                    <span id="quiz-score" class="text-xs font-bold text-emerald-400">ពិន្ទុ: 0</span>
+                                </div>
+                                <!-- Visual Progress Bar -->
+                                <div class="w-full bg-white/20 rounded-full h-1.5 overflow-hidden">
+                                    <div id="quiz-progress-bar" class="bg-brand-400 h-full w-1/4 transition-all duration-300"></div>
+                                </div>
+                            </div>
+                            <h3 id="quiz-question" class="text-base sm:text-lg font-semibold text-white min-h-[50px] flex items-center">
+                                <!-- Dynamic Question -->
+                            </h3>
+                            <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                                <!-- Dynamic Options -->
+                            </div>
+                            <div id="quiz-feedback" class="hidden text-sm font-medium pt-2 p-3 rounded-xl"></div>
+                            <div class="flex justify-end pt-2">
+                                <button id="quiz-next-btn" onclick="nextQuestion()" class="hidden bg-brand-500 hover:bg-brand-600 text-white px-5 py-2 rounded-xl text-sm font-medium transition items-center gap-1">
+                                    <span>សំណួរដទៃទៀត</span> <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Instructors Section -->
+        <section id="instructors" class="py-16 bg-slate-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-12">
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">គ្រូបង្រៀនដែលមានបទពិសោធន៍</h2>
+                    <p class="text-slate-600 text-sm mt-2">ទទួលបានការចែករំលែកដោយផ្ទាល់ពីអ្នកជំនាញក្នុងវិស័យនីមួយៗ</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Instructor 1 -->
+                    <div class="bg-white rounded-2xl p-5 text-center border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                        <div class="w-20 h-20 bg-gradient-to-tr from-brand-500 to-indigo-500 rounded-full mx-auto mb-4 flex items-center justify-center text-white text-2xl font-bold shadow-md">
+                            ចប
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-lg">លោក ចាន់ ប៊ុនថន</h3>
+                        <p class="text-xs text-brand-600 font-medium mt-0.5">Senior Web Developer</p>
+                        <p class="text-xs text-slate-500 mt-2">បទពិសោធន៍ ៨ ឆ្នាំក្នុងការអភិវឌ្ឍន៍ Software</p>
+                        <div class="flex justify-center items-center gap-1 text-xs text-slate-600 mt-4 pt-3 border-t border-slate-100">
+                            <i data-lucide="book" class="w-4 h-4 text-brand-500"></i>
+                            <span>១២ វគ្គសិក្សា</span>
+                        </div>
+                    </div>
+
+                    <!-- Instructor 2 -->
+                    <div class="bg-white rounded-2xl p-5 text-center border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                        <div class="w-20 h-20 bg-gradient-to-tr from-purple-500 to-pink-500 rounded-full mx-auto mb-4 flex items-center justify-center text-white text-2xl font-bold shadow-md">
+                            សុ
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-lg">កញ្ញា សុខ ស្រីនាង</h3>
+                        <p class="text-xs text-brand-600 font-medium mt-0.5">UI/UX Lead Designer</p>
+                        <p class="text-xs text-slate-500 mt-2">អ្នកជំនាញច្នៃម៉ូដ App & Website</p>
+                        <div class="flex justify-center items-center gap-1 text-xs text-slate-600 mt-4 pt-3 border-t border-slate-100">
+                            <i data-lucide="book" class="w-4 h-4 text-brand-500"></i>
+                            <span>៨ វគ្គសិក្សា</span>
+                        </div>
+                    </div>
+
+                    <!-- Instructor 3 -->
+                    <div class="bg-white rounded-2xl p-5 text-center border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                        <div class="w-20 h-20 bg-gradient-to-tr from-emerald-500 to-teal-500 rounded-full mx-auto mb-4 flex items-center justify-center text-white text-2xl font-bold shadow-md">
+                            ហគ
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-lg">លោក ហេង គឹមស៊ាង</h3>
+                        <p class="text-xs text-brand-600 font-medium mt-0.5">Digital Marketer</p>
+                        <p class="text-xs text-slate-500 mt-2">អ្នករៀបចំយុទ្ធសាស្ត្រទីផ្សារឌីជីថល</p>
+                        <div class="flex justify-center items-center gap-1 text-xs text-slate-600 mt-4 pt-3 border-t border-slate-100">
+                            <i data-lucide="book" class="w-4 h-4 text-brand-500"></i>
+                            <span>១៥ វគ្គសិក្សា</span>
+                        </div>
+                    </div>
+
+                    <!-- Instructor 4 -->
+                    <div class="bg-white rounded-2xl p-5 text-center border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                        <div class="w-20 h-20 bg-gradient-to-tr from-amber-500 to-orange-500 rounded-full mx-auto mb-4 flex items-center justify-center text-white text-2xl font-bold shadow-md">
+                            លស
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-lg">លោក លី សុវណ្ណ</h3>
+                        <p class="text-xs text-brand-600 font-medium mt-0.5">Data Analyst & Python Specialist</p>
+                        <p class="text-xs text-slate-500 mt-2">អ្នកជំនាញភាគច្រើនលើវិភាគទិន្នន័យ</p>
+                        <div class="flex justify-center items-center gap-1 text-xs text-slate-600 mt-4 pt-3 border-t border-slate-100">
+                            <i data-lucide="book" class="w-4 h-4 text-brand-500"></i>
+                            <span>៦ វគ្គសិក្សា</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pricing Section -->
+        <section id="pricing" class="py-16 bg-white border-t border-slate-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-12">
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">កញ្ចប់សមាជិកសិក្សា</h2>
+                    <p class="text-slate-600 text-sm mt-2">ជ្រើសរើសកញ្ចប់ដែលស័ក្តិសមសម្រាប់ការសិក្សារបស់អ្នក</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                    <!-- Basic -->
+                    <div class="bg-slate-50 rounded-3xl p-6 border border-slate-200 flex flex-col justify-between hover:border-brand-300 transition">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900">សេរី (Free)</h3>
+                            <p class="text-xs text-slate-500 mt-1">សម្រាប់អ្នកចង់សាកល្បង</p>
+                            <div class="my-6">
+                                <span class="text-4xl font-extrabold text-slate-900">$0</span>
+                                <span class="text-xs text-slate-500">/ រហូត</span>
+                            </div>
+                            <ul class="space-y-3 text-sm text-slate-600 mb-6">
+                                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> ចូលមើលវគ្គសិក្សាឥតគិតថ្លៃ</li>
+                                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> ធ្វើតេស្តសាកល្បង</li>
+                                <li class="flex items-center gap-2 text-slate-400 line-through"><i data-lucide="x" class="w-4 h-4"></i> គ្មានវិញ្ញាបនបត្រ</li>
+                                <li class="flex items-center gap-2 text-slate-400 line-through"><i data-lucide="x" class="w-4 h-4"></i> ការគាំទ្រដោយផ្ទាល់</li>
+                            </ul>
+                        </div>
+                        <button onclick="openModal('registerModal')" class="w-full py-2.5 rounded-xl border border-slate-300 font-medium text-slate-700 hover:bg-slate-100 transition">ចាប់ផ្តើមឥឡូវ</button>
+                    </div>
+
+                    <!-- Pro (Featured) -->
+                    <div class="bg-gradient-to-b from-brand-900 to-indigo-900 rounded-3xl p-6 border-2 border-brand-500 text-white shadow-xl flex flex-col justify-between relative transform md:-translate-y-2">
+                        <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand-500 text-white text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                            ពេញនិយមបំផុត
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold">Pro Member</h3>
+                            <p class="text-xs text-brand-200 mt-1">រៀនគ្រប់វគ្គសិក្សាដោយគ្មានដែនកំណត់</p>
+                            <div class="my-6">
+                                <span class="text-4xl font-extrabold text-white">$25</span>
+                                <span class="text-xs text-brand-200">/ ខែ</span>
+                            </div>
+                            <ul class="space-y-3 text-sm text-slate-200 mb-6">
+                                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> ចូលមើលគ្រប់វគ្គសិក្សាទាំងអស់</li>
+                                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> ទទួលបានវិញ្ញាបនបត្រផ្លូវការ</li>
+                                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> ទាញយកឯកសារមេរៀន</li>
+                                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> សួរដេញដោលជាមួយគ្រូ</li>
+                            </ul>
+                        </div>
+                        <a href="https://link.payway.com.kh/ABAPAYRw500869b" target="_blank" rel="noopener noreferrer" class="w-full text-center py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 font-bold text-white transition shadow-lg block">ជាវកញ្ចប់ Pro</a>
+                    </div>
+
+                    <!-- Business -->
+                    <div class="bg-slate-50 rounded-3xl p-6 border border-slate-200 flex flex-col justify-between hover:border-brand-300 transition">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900">ក្រុមការងារ / ក្រុមហ៊ុន</h3>
+                            <p class="text-xs text-slate-500 mt-1">សម្រាប់អាជីវកម្ម និងស្ថាប័ន</p>
+                            <div class="my-6">
+                                <span class="text-4xl font-extrabold text-slate-900">$50</span>
+                                <span class="text-xs text-slate-500">/ ខែ</span>
+                            </div>
+                            <ul class="space-y-3 text-sm text-slate-600 mb-6">
+                                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> គណនាសមាជិក ៥ នាក់</li>
+                                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> របាយការណ៍តាមដានការសិក្សា</li>
+                                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> វិញ្ញាបនបត្រគ្រប់សមាជិក</li>
+                                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-500"></i> គាំទ្រ Priority Support</li>
+                            </ul>
+                        </div>
+                        <a href="https://link.payway.com.kh/ABAPAYT65008701" target="_blank" rel="noopener noreferrer" class="w-full text-center py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 font-bold text-white transition shadow block">ជាវកញ្ចប់</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 text-sm py-12 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                
+                <div class="space-y-3">
+                    <div class="flex items-center space-x-2 text-white">
+                        <div class="bg-brand-600 p-2 rounded-lg">
+                            <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-lg font-bold">KH CODING</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        វេទិកាសិក្សាអនឡាញឈានមុខគេនៅកម្ពុជា ដើម្បីអភិវឌ្ឍជំនាញឌីជីថល និងសមត្ថភាពការងារ។
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-semibold mb-3">តំណភ្ជាប់រហ័ស</h4>
+                    <ul class="space-y-2 text-xs">
+                        <li><a href="#courses" class="hover:text-white transition">វគ្គសិក្សាទាំងអស់</a></li>
+                        <li><a href="#features" class="hover:text-white transition">អត្ថប្រយោជន៍</a></li>
+                        <li><a href="#quiz" class="hover:text-white transition">តេស្តសមត្ថភាព</a></li>
+                        <li><a href="#instructors" class="hover:text-white transition">គ្រូបង្រៀន</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-semibold mb-3">ជំនាញពេញនិយម</h4>
+                    <ul class="space-y-2 text-xs">
+                        <li><a href="#courses" onclick="filterCategory('it')" class="hover:text-white transition">Web Development</a></li>
+                        <li><a href="#courses" onclick="filterCategory('design')" class="hover:text-white transition">UI/UX Design</a></li>
+                        <li><a href="#courses" onclick="filterCategory('business')" class="hover:text-white transition">Digital Marketing</a></li>
+                        <li><a href="#courses" onclick="filterCategory('it')" class="hover:text-white transition">Python Data Science</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-semibold mb-3">ទំនាក់ទំនង</h4>
+                    <ul class="space-y-2 text-xs">
+                        <li class="flex items-center gap-2"><i data-lucide="mail" class="w-4 h-4 text-brand-500"></i> info@khcoding.com</li>
+                        <li class="flex items-center gap-2"><i data-lucide="phone" class="w-4 h-4 text-brand-500"></i> +855 12 345 678</li>
+                        <li class="flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-brand-500"></i> រាជធានីភ្នំពេញ, កម្ពុជា</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="pt-8 border-t border-slate-800 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-4">
+                <p>&copy; 2026 KH CODING. រក្សាសិទ្ធិគ្រប់យ៉ាង។</p>
+                <div class="flex space-x-4">
+                    <a href="#" class="hover:text-white transition">លក្ខខណ្ឌប្រើប្រាស់</a>
+                    <a href="#" class="hover:text-white transition">គោលការណ៍ឯកជនភាព</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Course Detail & Preview Modal -->
+    <div id="courseModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+        <div class="modal-backdrop absolute inset-0" onclick="closeModal('courseModal')"></div>
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto z-10 p-6 relative shadow-2xl custom-scrollbar">
+            <button onclick="closeModal('courseModal')" class="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div id="course-modal-content">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Bookmark Drawer / Modal -->
+    <div id="bookmarkModal" class="fixed inset-0 z-50 flex justify-end hidden">
+        <div class="modal-backdrop absolute inset-0" onclick="toggleBookmarkModal()"></div>
+        <div class="bg-white w-full max-w-md h-full z-10 p-6 flex flex-col shadow-2xl relative">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="bookmark" class="w-5 h-5 text-brand-600"></i>
+                    <h3 class="font-bold text-lg text-slate-900">វគ្គសិក្សាបានរក្សាទុក</h3>
+                </div>
+                <button onclick="toggleBookmarkModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="bookmark-list" class="flex-grow overflow-y-auto py-4 space-y-3 custom-scrollbar">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+        <div class="modal-backdrop absolute inset-0" onclick="closeModal('loginModal')"></div>
+        <div class="bg-white rounded-3xl max-w-md w-full z-10 p-6 relative shadow-2xl">
+            <button onclick="closeModal('loginModal')" class="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <h3 class="text-2xl font-bold text-slate-900 mb-1">ចូលប្រើប្រព័ន្ធ</h3>
+            <p class="text-xs text-slate-500 mb-6">ស្វាគមន៍ការត្រឡប់មកវិញ! សូមបញ្ចូលព័ត៌មានគណនីរបស់អ្នក</p>
+            <form onsubmit="handleAuthSubmit(event, 'loginModal', 'ចូលប្រើបានជោគជ័យ!')" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">អ៊ីមែល ឬ លេខទូរស័ព្ទ</label>
+                    <input type="text" required class="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-brand-500" placeholder="example@domain.com">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ពាក្យសម្ងាត់</label>
+                    <input type="password" required class="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-brand-500" placeholder="••••••••">
+                </div>
+                <div class="flex justify-between items-center text-xs">
+                    <label class="flex items-center gap-1.5 text-slate-600 cursor-pointer">
+                        <input type="checkbox" class="rounded text-brand-600"> ចងចាំខ្ញុំ
+                    </label>
+                    <a href="#" class="text-brand-600 hover:underline">ភ្លេចពាក្យសម្ងាត់?</a>
+                </div>
+                <button type="submit" class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl transition shadow">ចូលប្រើ</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+        <div class="modal-backdrop absolute inset-0" onclick="closeModal('registerModal')"></div>
+        <div class="bg-white rounded-3xl max-w-md w-full z-10 p-6 relative shadow-2xl">
+            <button onclick="closeModal('registerModal')" class="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <h3 class="text-2xl font-bold text-slate-900 mb-1">ចុះឈ្មោះគណនីថ្មី</h3>
+            <p class="text-xs text-slate-500 mb-6">បង្កើតគណនីឥតគិតថ្លៃដើម្បីចាប់ផ្តើមរៀនសូត្រ</p>
+            <form onsubmit="handleAuthSubmit(event, 'registerModal', 'ចុះឈ្មោះបានជោគជ័យ!')" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ឈ្មោះពេញ</label>
+                    <input type="text" required class="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-brand-500" placeholder="ឈ្មោះរបស់អ្នក">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">អ៊ីមែល</label>
+                    <input type="email" required class="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-brand-500" placeholder="example@domain.com">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ពាក្យសម្ងាត់</label>
+                    <input type="password" required class="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-brand-500" placeholder="យ៉ាងហោច ៦ តួអក្សរ">
+                </div>
+                <button type="submit" class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl transition shadow">បង្កើតគណនី</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        const coursesData = [
+            {
+                id: 'c1',
+                title: 'Full-Stack Web Development (HTML, CSS, JS, React, Node.js)',
+                description: 'រៀនបង្កើតគេហទំព័រពេញលេញចាប់ពីកម្រិតដំបូងរហូតដល់កម្រិតអាជីព ជាមួយការអនុវត្តគម្រោងផ្ទាល់ស្តែង។',
+                category: 'it',
+                price: '$49',
+                numericPrice: 49,
+                isFree: false,
+                instructor: 'លោក ចាន់ ប៊ុនថន',
+                rating: '4.9',
+                hours: '45 ម៉ោង',
+                lessons: '60 មេរៀន',
+                image: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=800&q=80',
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+                syllabus: [
+                    'មូលដ្ឋានគ្រឹះ HTML5 & CSS3 Responsive Layout',
+                    'JavaScript ES6+ & Modern Syntax',
+                    'ការប្រើប្រាស់ React.js និង Component State',
+                    'ការបង្កើត Backend API ជាមួយ Node.js & Express',
+                    'ការតភ្ជាប់ Database MongoDB និង Deployment'
+                ]
+            },
+            {
+                id: 'c2',
+                title: 'UI/UX Design Masterclass ជាមួយ Figma',
+                description: 'រៀនច្នៃម៉ូដ App & Website ឲ្យទាក់ទាញ យល់ដឹងពី User Experience និងបង្កើត Wireframe & Prototype។',
+                category: 'design',
+                price: '$39',
+                numericPrice: 39,
+                isFree: false,
+                instructor: 'កញ្ញា សុខ ស្រីនាង',
+                rating: '4.8',
+                hours: '28 ម៉ោង',
+                lessons: '35 មេរៀន',
+                image: 'https://images.unsplash.com/photo-1581291518633-83b4ebd1d83e?auto=format&fit=crop&w=800&q=80',
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+                syllabus: [
+                    'មូលដ្ឋានគ្រឹះ UX Design & Design Thinking Process',
+                    'រៀនប្រើប្រាស់ Figma Tools & Auto-Layout',
+                    'ការបង្កើត Color Palette & Typography Guidelines',
+                    'Interactive Prototyping & Micro-interactions',
+                    'ការធ្វើ Design Handoff ទៅកាន់ Developers'
+                ]
+            },
+            {
+                id: 'c3',
+                title: 'Python for Data Science & Machine Learning',
+                description: 'ស្វែងយល់ពីការវិភាគទិន្នន័យ ការប្រើប្រាស់ Pandas, NumPy, Matplotlib និងការសរសេរ AI Models ដំបូង។',
+                category: 'it',
+                price: 'ឥតគិតថ្លៃ',
+                numericPrice: 0,
+                isFree: true,
+                instructor: 'លោក លី សុវណ្ណ',
+                rating: '4.9',
+                hours: '30 ម៉ោង',
+                lessons: '40 មេរៀន',
+                image: 'https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?auto=format&fit=crop&w=800&q=80',
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+                syllabus: [
+                    'មូលដ្ឋានគ្រឹះភាសា Python ចាប់ពីសូន្យ',
+                    'ការគ្រប់គ្រង និងសម្អាត Data ជាមួយ Pandas',
+                    'Data Visualization ជាមួយ Matplotlib & Seaborn',
+                    'Machine Learning Fundamentals ជាមួយ Scikit-Learn',
+                    'គម្រោងរៀបចំ Data Analysis ជាក់ស្តែង'
+                ]
+            },
+            {
+                id: 'c4',
+                title: 'Digital Marketing & Social Media Strategy 2026',
+                description: 'យុទ្ធសាស្ត្រធ្វើទីផ្សារឌីជីថលលើ Facebook, TikTok, Google Ads និងការបង្កើត Content ទាក់ទាញអតិថិជន។',
+                category: 'business',
+                price: '$29',
+                numericPrice: 29,
+                isFree: false,
+                instructor: 'លោក ហេង គឹមស៊ាង',
+                rating: '4.7',
+                hours: '22 ម៉ោង',
+                lessons: '30 មេរៀន',
+                image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80',
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+                syllabus: [
+                    'ការកំណត់ Target Audience និង Buyer Persona',
+                    'ការបង្កើត Ads Campaign លើ Facebook & TikTok',
+                    'SEO Fundamentals & Google Search Ads',
+                    'ការវាស់ស្ទង់ ROI & Analytics Dashboard',
+                    'Content Marketing Strategy & Copywriting'
+                ]
+            },
+            {
+                id: 'c5',
+                title: 'ភាសាអង់គ្លេសសម្រាប់អ្នកធ្វើការងារ IT (English for Tech)',
+                description: 'ពង្រឹងភាសាអង់គ្លេសសម្រាប់ការប្រាសស្រ័យទាក់ទងក្នុងការងារ Software, Tech Interview, និង Email ផ្លូវការ។',
+                category: 'language',
+                price: 'ឥតគិតថ្លៃ',
+                numericPrice: 0,
+                isFree: true,
+                instructor: 'លោក ចាន់ ប៊ុនថន',
+                rating: '4.8',
+                hours: '18 ម៉ោង',
+                lessons: '25 មេរៀន',
+                image: 'https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&w=800&q=80',
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+                syllabus: [
+                    'Tech Vocabulary & Code Review Terminology',
+                    'ការឆ្លើយសំនួរ Tech Interview ជាភាសាអង់គ្លេស',
+                    'ការសរសេរ Technical Documentation & Email',
+                    'Daily Stand-up & Agile Communication Skills'
+                ]
+            },
+            {
+                id: 'c6',
+                title: 'Mobile App Development ជាមួយ Flutter & Dart',
+                description: 'រៀនបង្កើត Cross-Platform Mobile Application សម្រាប់ iOS និង Android ជាមួយ Flutter Framework។',
+                category: 'it',
+                price: '$55',
+                numericPrice: 55,
+                isFree: false,
+                instructor: 'លោក ចាន់ ប៊ុនថន',
+                rating: '4.9',
+                hours: '40 ម៉ោង',
+                lessons: '50 មេរៀន',
+                image: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=800&q=80',
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+                syllabus: [
+                    'មូលដ្ឋានគ្រឹះភាសា Dart Programming',
+                    'Flutter Widgets & Custom Layouts',
+                    'State Management (Provider / Bloc)',
+                    'ការតភ្ជាប់ Firebase Auth & Firestore',
+                    'ការ Publish App ទៅ App Store & Play Store'
+                ]
+            }
+        ];
+
+        let savedCourseIds = JSON.parse(localStorage.getItem('khcoding_saved') || '[]');
+        let enrolledCourseIds = JSON.parse(localStorage.getItem('khcoding_enrolled') || '[]');
+        let currentUser = JSON.parse(localStorage.getItem('khcoding_user') || 'null');
+        let currentCategory = 'all';
+        let currentSort = 'default';
+        let currentSearchQuery = '';
+
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            if (menu) menu.classList.toggle('hidden');
+        }
+
+        function updateBookmarkBadge() {
+            const count = savedCourseIds.length;
+            const badgeDesktop = document.getElementById('saved-count-badge');
+            const badgeMobile = document.getElementById('saved-count-badge-mobile');
+            if (badgeDesktop) badgeDesktop.innerText = count;
+            if (badgeMobile) badgeMobile.innerText = count;
+        }
+
+        function toggleBookmarkModal() {
+            const modal = document.getElementById('bookmarkModal');
+            if (modal) {
+                const isHidden = modal.classList.contains('hidden');
+                if (isHidden) {
+                    renderBookmarkList();
+                    modal.classList.remove('hidden');
+                } else {
+                    modal.classList.add('hidden');
+                }
+            }
+        }
+
+        function renderCourses(filter = currentCategory, searchTerm = currentSearchQuery, sortBy = currentSort) {
+            const grid = document.getElementById('course-grid');
+            grid.innerHTML = '';
+
+            let filtered = coursesData.filter(c => {
+                const matchesCat = filter === 'all' || c.category === filter;
+                const matchesSearch = c.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                                      c.description.toLowerCase().includes(searchTerm.toLowerCase());
+                return matchesCat && matchesSearch;
+            });
+
+            // Sorting logic
+            if (sortBy === 'rating') {
+                filtered.sort((a, b) => parseFloat(b.rating) - parseFloat(a.rating));
+            } else if (sortBy === 'price-asc') {
+                filtered.sort((a, b) => a.numericPrice - b.numericPrice);
+            } else if (sortBy === 'price-desc') {
+                filtered.sort((a, b) => b.numericPrice - a.numericPrice);
+            }
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-12 text-center text-slate-400">
+                        <i data-lucide="book-open-check" class="w-12 h-12 mx-auto mb-2 text-slate-300"></i>
+                        <p class="text-base font-medium">មិនមានវគ្គសិក្សាដែលអ្នកស្វែងរកទេ</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            filtered.forEach(c => {
+                const isSaved = savedCourseIds.includes(c.id);
+                const isEnrolled = enrolledCourseIds.includes(c.id);
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between group";
+                card.innerHTML = `
+                    <div>
+                        <div class="relative aspect-video overflow-hidden bg-slate-100">
+                            <img src="${c.image}" alt="${c.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                            <span class="absolute top-3 left-3 bg-white/90 backdrop-blur-sm text-xs font-semibold px-2.5 py-1 rounded-lg text-slate-800 shadow-sm">
+                                ${c.isFree ? '<span class="text-emerald-600 font-bold">ឥតគិតថ្លៃ</span>' : c.price}
+                            </span>
+                            ${isEnrolled ? '<span class="absolute bottom-3 left-3 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow-sm">បានចូលរៀន</span>' : ''}
+                            <button onclick="toggleSaveCourse('${c.id}')" class="absolute top-3 right-3 p-2 bg-white/90 backdrop-blur-sm rounded-full text-slate-600 hover:text-rose-500 transition shadow-sm">
+                                <i data-lucide="bookmark" class="w-4 h-4 ${isSaved ? 'fill-rose-500 text-rose-500' : ''}"></i>
+                            </button>
+                        </div>
+                        <div class="p-5 space-y-3">
+                            <div class="flex items-center gap-2 text-xs text-slate-500">
+                                <span>${c.instructor}</span>
+                                <span>•</span>
+                                <span class="flex items-center gap-1 text-amber-500 font-semibold"><i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400"></i> ${c.rating}</span>
+                            </div>
+                            <h3 class="font-bold text-slate-900 text-base leading-snug line-clamp-2 hover:text-brand-600 cursor-pointer" onclick="previewCourse('${c.id}')">
+                                ${c.title}
+                            </h3>
+                            <p class="text-xs text-slate-500 line-clamp-2 leading-relaxed">
+                                ${c.description}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="px-5 pb-5 pt-2 flex items-center justify-between border-t border-slate-100 mt-2">
+                        <div class="flex items-center gap-3 text-xs text-slate-500">
+                            <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i> ${c.hours}</span>
+                            <span class="flex items-center gap-1"><i data-lucide="book-open" class="w-3.5 h-3.5"></i> ${c.lessons}</span>
+                        </div>
+                        <button onclick="previewCourse('${c.id}')" class="text-xs font-bold text-brand-600 hover:text-brand-700 flex items-center gap-1">
+                            ${isEnrolled ? 'ចូលរៀន' : 'មើលបន្ថែម'} <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        function handleSortChange(val) {
+            currentSort = val;
+            renderCourses();
+        }
+
+        function filterCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.className = "cat-btn border px-5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100";
+            });
+            const activeBtn = document.getElementById(`cat-${cat}`);
+            if (activeBtn) {
+                activeBtn.className = "cat-btn border px-5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition bg-brand-600 text-white border-brand-600";
+            }
+            renderCourses(cat);
+        }
+
+        function handleCourseSearch(val) {
+            currentSearchQuery = val;
+            renderCourses(currentCategory, val);
+        }
+
+        function previewCourse(id) {
+            const course = coursesData.find(c => c.id === id);
+            if (!course) return;
+
+            const isEnrolled = enrolledCourseIds.includes(course.id);
+            const modalContent = document.getElementById('course-modal-content');
+
+            modalContent.innerHTML = `
+                <div class="space-y-4">
+                    <div class="relative aspect-video rounded-2xl overflow-hidden bg-black shadow-md">
+                        <video controls poster="${course.image}" class="w-full h-full object-cover">
+                            <source src="${course.videoUrl}" type="video/mp4">
+                            Browser របស់អ្នកមិនគាំទ្រវីដេអូនេះទេ។
+                        </video>
+                    </div>
+                    <div>
+                        <div class="flex justify-between items-start gap-4">
+                            <h2 class="text-xl font-bold text-slate-900">${course.title}</h2>
+                            <span class="text-lg font-extrabold text-brand-600 shrink-0">${course.price}</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">បង្រៀនដោយ៖ <span class="font-semibold text-slate-700">${course.instructor}</span></p>
+                    </div>
+                    <p class="text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                        ${course.description}
+                    </p>
+                    <div>
+                        <h4 class="font-bold text-sm text-slate-900 mb-2">មាតិកាមេរៀន (Syllabus)</h4>
+                        <ul class="space-y-2 text-xs text-slate-600">
+                            ${course.syllabus.map(s => `<li class="p-2.5 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-between">
+                                <span class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-brand-500"></i> ${s}</span>
+                                <span class="text-[10px] text-slate-400 font-semibold">15:00</span>
+                            </li>`).join('')}
+                        </ul>
+                    </div>
+                    <div class="pt-4 flex gap-3">
+                        ${isEnrolled ? `
+                            <button onclick="showToast('អ្នកបានចូលរៀនវគ្គនេះរួចរាល់ហើយ!'); closeModal('courseModal');" class="flex-grow py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl transition text-sm shadow-md flex items-center justify-center gap-2">
+                                <i data-lucide="play-circle" class="w-5 h-5"></i> បន្តការសិក្សា
+                            </button>
+                        ` : `
+                            <button onclick="enrollCourse('${course.id}')" class="flex-grow py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl transition text-sm shadow-md">
+                                ចុះឈ្មោះចូលរៀនឥឡូវនេះ
+                            </button>
+                        `}
+                        <button onclick="toggleSaveCourse('${course.id}')" class="p-3 border border-slate-200 rounded-xl text-slate-600 hover:bg-slate-50">
+                            <i data-lucide="bookmark" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            openModal('courseModal');
+            lucide.createIcons();
+        }
+
+        function enrollCourse(courseId) {
+            if (!enrolledCourseIds.includes(courseId)) {
+                enrolledCourseIds.push(courseId);
+                localStorage.setItem('khcoding_enrolled', JSON.stringify(enrolledCourseIds));
+            }
+            closeModal('courseModal');
+            showToast('ចុះឈ្មោះចូលរៀនបានជោគជ័យ! សូមរីករាយជាមួយការសិក្សា');
+            renderCourses();
+        }
+
+        function updateAuthUI() {
+            const container = document.getElementById('auth-buttons-container');
+            if (!container) return;
+
+            if (currentUser) {
+                container.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200">
+                            <div class="w-7 h-7 bg-brand-600 text-white rounded-full flex items-center justify-center font-bold text-xs">
+                                ${currentUser.name ? currentUser.name.charAt(0).toUpperCase() : 'U'}
+                            </div>
+                            <span class="text-xs font-semibold text-slate-800">${currentUser.name || 'សមាជិក'}</span>
+                        </div>
+                        <button onclick="logoutUser()" class="p-2 text-slate-400 hover:text-rose-600 transition" title="ចាកចេញ">
+                            <i data-lucide="log-out" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <button onclick="openModal('loginModal')" class="text-sm font-medium text-slate-700 hover:text-brand-600 px-3 py-2 transition">ចូលប្រើ</button>
+                    <button onclick="openModal('registerModal')" class="text-sm font-medium bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 rounded-xl shadow-sm transition hover:shadow-md">ចុះឈ្មោះ</button>
+                `;
+            }
+            lucide.createIcons();
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            localStorage.removeItem('khcoding_user');
+            updateAuthUI();
+            showToast('បានចាកចេញពីគណនី');
+        }
+
+        function handleAuthSubmit(e, modalId, message) {
+            e.preventDefault();
+            const form = e.target;
+            const nameInput = form.querySelector('input[placeholder="ឈ្មោះរបស់អ្នក"]');
+            const emailInput = form.querySelector('input[type="email"]') || form.querySelector('input[type="text"]');
+            
+            currentUser = {
+                name: nameInput ? nameInput.value : (emailInput ? emailInput.value.split('@')[0] : 'សមាជិក'),
+                email: emailInput ? emailInput.value : ''
+            };
+            localStorage.setItem('khcoding_user', JSON.stringify(currentUser));
+            updateAuthUI();
+            closeModal(modalId);
+            showToast(message);
+        }
+
+        // Quiz System Functions
+        const quizData = [
+            {
+                question: "តើ HTML មានពាក្យពេញថាម៉េច?",
+                options: [
+                    "HyperText Markup Language",
+                    "High Tech Modern Language",
+                    "Hyper Transfer Markup Level",
+                    "Home Tool Management Line"
+                ],
+                correct: 0,
+                explanation: "HTML មកពីពាក្យ HyperText Markup Language ដែលជាភាសារៀបចំរចនាសម្ព័ន្ធគេហទំព័រ។"
+            },
+            {
+                question: "តើភាសាមួយណាដែលប្រើប្រាស់សម្រាប់ Styling និងចាត់ម៉ូតគេហទំព័រ?",
+                options: [
+                    "Python",
+                    "CSS",
+                    "SQL",
+                    "C++"
+                ],
+                correct: 1,
+                explanation: "CSS (Cascading Style Sheets) ត្រូវប្រើប្រាស់ដើម្បីចាត់ម៉ូត និងព័ណ៌លើគេហទំព័រ។"
+            },
+            {
+                question: "តើ Figma ត្រូវបានប្រើប្រាស់ចម្បងសម្រាប់អ្វី?",
+                options: [
+                    "ការគ្រប់គ្រង Database",
+                    "ការរចនា UI/UX និង App Prototype",
+                    "ការសរសេរកូដ Back-end",
+                    "ការធ្វើតេស្តសេវាកម្មទូរស័ព្ទ"
+                ],
+                correct: 1,
+                explanation: "Figma គឺជា Tool ដ៏ពេញនិយមបំផុតសម្រាប់ការច្នៃម៉ូដ UI/UX និង Prototype។"
+            },
+            {
+                question: "តើបណ្ដាញសង្គមណាដែលពេញនិយមបំផុតសម្រាប់ B2B Marketing និង Networking ការងារ?",
+                options: [
+                    "TikTok",
+                    "LinkedIn",
+                    "Pinterest",
+                    "Snapchat"
+                ],
+                correct: 1,
+                explanation: "LinkedIn គឺជាបណ្ដាញសង្គមអាជីពសម្រាប់ការបង្កើត Network និងការងារ B2B។"
+            }
+        ];
+
+        let currentQuizIndex = 0;
+        let quizScore = 0;
+        let quizAnswered = false;
+
+        function loadQuestion() {
+            quizAnswered = false;
+            const q = quizData[currentQuizIndex];
+            const progressPercent = ((currentQuizIndex + 1) / quizData.length) * 100;
+            
+            document.getElementById('quiz-progress').innerText = `សំណួរទី ${currentQuizIndex + 1} នៃ ${quizData.length}`;
+            document.getElementById('quiz-score').innerText = `ពិន្ទុ: ${quizScore}`;
+            document.getElementById('quiz-progress-bar').style.width = `${progressPercent}%`;
+            document.getElementById('quiz-question').innerText = q.question;
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.className = 'hidden text-sm font-medium pt-2 p-3 rounded-xl';
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-3.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/15 text-sm transition text-slate-100 flex items-center justify-between";
+                btn.innerHTML = `<span>${opt}</span><i data-lucide="circle" class="w-4 h-4 text-slate-400"></i>`;
+                btn.onclick = () => selectQuizOption(idx, btn);
+                optionsContainer.appendChild(btn);
+            });
+            lucide.createIcons();
+        }
+
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            if (menu) menu.classList.toggle('hidden');
+        }
+
+        function updateBookmarkBadge() {
+            const count = savedCourseIds.length;
+            const badgeDesktop = document.getElementById('saved-count-badge');
+            const badgeMobile = document.getElementById('saved-count-badge-mobile');
+            if (badgeDesktop) badgeDesktop.innerText = count;
+            if (badgeMobile) badgeMobile.innerText = count;
+        }
+
+        function toggleSaveCourse(id) {
+            const index = savedCourseIds.indexOf(id);
+            if (index === -1) {
+                savedCourseIds.push(id);
+                showToast('បានរក្សាទុកវគ្គសិក្សា');
+            } else {
+                savedCourseIds.splice(index, 1);
+                showToast('បានលុបចេញពីបញ្ជីរក្សាទុក');
+            }
+            localStorage.setItem('khcoding_saved', JSON.stringify(savedCourseIds));
+            updateBookmarkBadge();
+            renderCourses();
+            renderBookmarkList();
+        }
+
+        function toggleBookmarkModal() {
+            const modal = document.getElementById('bookmarkModal');
+            if (modal) {
+                const isHidden = modal.classList.contains('hidden');
+                if (isHidden) {
+                    renderBookmarkList();
+                    modal.classList.remove('hidden');
+                } else {
+                    modal.classList.add('hidden');
+                }
+            }
+        }
+
+        function renderBookmarkList() {
+            const container = document.getElementById('bookmark-list');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const savedCourses = coursesData.filter(c => savedCourseIds.includes(c.id));
+
+            if (savedCourses.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 text-slate-400">
+                        <i data-lucide="bookmark-x" class="w-10 h-10 mx-auto mb-2 opacity-50"></i>
+                        <p class="text-xs font-medium">មិនទាន់មានវគ្គសិក្សាបានរក្សាទុកទេ</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            savedCourses.forEach(c => {
+                const item = document.createElement('div');
+                item.className = "flex items-center gap-3 p-3 bg-slate-50 border border-slate-200 rounded-xl hover:bg-slate-100 transition";
+                item.innerHTML = `
+                    <img src="${c.image}" alt="${c.title}" class="w-16 h-12 object-cover rounded-lg shrink-0">
+                    <div class="flex-grow min-w-0">
+                        <h4 class="font-bold text-xs text-slate-900 truncate">${c.title}</h4>
+                        <p class="text-[10px] text-brand-600 font-semibold mt-0.5">${c.price}</p>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button onclick="previewCourse('${c.id}'); toggleBookmarkModal();" class="p-1.5 text-brand-600 hover:bg-brand-50 rounded-lg" title="មើលមេរៀន">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="toggleSaveCourse('${c.id}')" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg" title="លុប">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+            lucide.createIcons();
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            toast.className = "pointer-events-auto bg-slate-900 text-white text-xs px-4 py-3 rounded-xl shadow-xl flex items-center gap-2 transform translate-y-2 opacity-0 transition-all duration-300 border border-slate-700";
+            toast.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i> <span>${message}</span>`;
+            
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function searchCoursesFromHero(e) {
+            e.preventDefault();
+            const val = document.getElementById('hero-search-input').value;
+            const filterInput = document.getElementById('course-search-filter');
+            if (filterInput) filterInput.value = val;
+            filterCategory('all');
+            handleCourseSearch(val);
+
+            const coursesSection = document.getElementById('courses');
+            if (coursesSection) {
+                coursesSection.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function selectQuizOption(index, btnElement) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const q = quizData[currentQuizIndex];
+            const feedback = document.getElementById('quiz-feedback');
+            const optionsContainer = document.getElementById('quiz-options');
+            const buttons = optionsContainer.querySelectorAll('button');
+
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === q.correct) {
+                    btn.className = "w-full text-left p-3.5 rounded-xl border border-emerald-500 bg-emerald-500/20 text-sm transition text-white flex items-center justify-between font-semibold";
+                    btn.querySelector('i')?.setAttribute('data-lucide', 'check-circle-2');
+                    btn.querySelector('i')?.classList.add('text-emerald-400');
+                } else if (idx === index && index !== q.correct) {
+                    btn.className = "w-full text-left p-3.5 rounded-xl border border-rose-500 bg-rose-500/20 text-sm transition text-white flex items-center justify-between";
+                    btn.querySelector('i')?.setAttribute('data-lucide', 'x-circle');
+                    btn.querySelector('i')?.classList.add('text-rose-400');
+                }
+            });
+
+            if (index === q.correct) {
+                quizScore += 10;
+                document.getElementById('quiz-score').innerText = `ពិន្ទុ: ${quizScore}`;
+                feedback.className = "text-sm font-medium pt-2 p-3 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 block";
+                feedback.innerHTML = `✨ ត្រឹមត្រូវ! ${q.explanation}`;
+            } else {
+                feedback.className = "text-sm font-medium pt-2 p-3 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-200 block";
+                feedback.innerHTML = `❌ មិនត្រឹមត្រូវទេ។ ${q.explanation}`;
+            }
+
+            document.getElementById('quiz-next-btn').classList.remove('hidden');
+            document.getElementById('quiz-next-btn').classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function nextQuestion() {
+            currentQuizIndex++;
+            if (currentQuizIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showQuizResults();
+            }
+        }
+
+        function showQuizResults() {
+            const container = document.getElementById('quiz-container');
+            if (!container) return;
+
+            container.innerHTML = `
+                <div class="text-center py-6 space-y-4">
+                    <div class="w-16 h-16 bg-brand-500/20 border border-brand-400 rounded-full flex items-center justify-center mx-auto text-brand-400">
+                        <i data-lucide="trophy" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white">អបអរសាទរ! អ្នកបានបញ្ចប់ការធ្វើតេស្ត</h3>
+                    <p class="text-sm text-slate-300">ពិន្ទុសរុបរបស់អ្នក៖ <span class="text-amber-400 font-extrabold text-lg">${quizScore} / ${quizData.length * 10}</span></p>
+                    <button onclick="resetQuiz()" class="bg-brand-500 hover:bg-brand-600 text-white px-6 py-2.5 rounded-xl text-sm font-bold transition inline-flex items-center gap-2">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i> ធ្វើតេស្តម្តងទៀត
+                    </button>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function resetQuiz() {
+            currentQuizIndex = 0;
+            quizScore = 0;
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = `
+                <div class="flex flex-col gap-2 border-b border-white/10 pb-3">
+                    <div class="flex justify-between items-center">
+                        <span id="quiz-progress" class="text-xs font-medium text-slate-300">សំណួរទី ១ នៃ ៤</span>
+                        <span id="quiz-score" class="text-xs font-bold text-emerald-400">ពិន្ទុ: 0</span>
+                    </div>
+                    <div class="w-full bg-white/20 rounded-full h-1.5 overflow-hidden">
+                        <div id="quiz-progress-bar" class="bg-brand-400 h-full w-1/4 transition-all duration-300"></div>
+                    </div>
+                </div>
+                <h3 id="quiz-question" class="text-base sm:text-lg font-semibold text-white min-h-[50px] flex items-center"></h3>
+                <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2"></div>
+                <div id="quiz-feedback" class="hidden text-sm font-medium pt-2 p-3 rounded-xl"></div>
+                <div class="flex justify-end pt-2">
+                    <button id="quiz-next-btn" onclick="nextQuestion()" class="hidden bg-brand-500 hover:bg-brand-600 text-white px-5 py-2 rounded-xl text-sm font-medium transition items-center gap-1">
+                        <span>សំណួរដទៃទៀត</span> <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `;
+            loadQuestion();
+        }
+
+        window.openModal = openModal;
+        window.closeModal = closeModal;
+        window.toggleMobileMenu = toggleMobileMenu;
+        window.updateBookmarkBadge = updateBookmarkBadge;
+        window.toggleBookmarkModal = toggleBookmarkModal;
+        window.toggleSaveCourse = toggleSaveCourse;
+        window.previewCourse = previewCourse;
+        window.enrollCourse = enrollCourse;
+        window.filterCategory = filterCategory;
+        window.handleSortChange = handleSortChange;
+        window.handleCourseSearch = handleCourseSearch;
+        window.searchCoursesFromHero = searchCoursesFromHero;
+        window.handleAuthSubmit = handleAuthSubmit;
+        window.logoutUser = logoutUser;
+        window.selectQuizOption = selectQuizOption;
+        window.nextQuestion = nextQuestion;
+        window.resetQuiz = resetQuiz;
+
+        // Initialize Application
+        window.onload = function() {
+            renderCourses();
+            updateBookmarkBadge();
+            updateAuthUI();
+            loadQuestion();
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
